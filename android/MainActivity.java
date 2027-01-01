@@ -25,8 +25,8 @@ public class MainActivity extends Activity {
 
     private boolean reportUrl(Uri uri) {
         String path = uri.getPath();
-        return trusted(uri) && path != null && path.startsWith("/media/")
-            && path.endsWith(".txt");
+        return trusted(uri) && path != null
+            && path.matches("(?:/~/\\+)?/media/[a-f0-9]+\\.txt");
     }
     private void openHome() {
         failed=false;

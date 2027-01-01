@@ -68,18 +68,21 @@ try:
    image = Image.new("RGB", (1050, 210), "white")
    font = ImageFont.truetype("arial.ttf", 44)
    ImageDraw.Draw(image).text((25, 65), "Pay a registration fee today", font=font, fill="black")
+   broken = Path(tmp) / "broken.pdf"
+   broken.write_bytes(b"invalid pdf")
+   page.locator('input[type="file"]').first.set_input_files(broken)
+   page.get_by_role("button", name="Extract text").click()
+   page.get_by_text("Try an unlocked PDF", exact=False).wait_for()
+   assert "Amazon" in page.get_by_label("Offer text").input_value()
    for suffix, format_name in [("png", "PNG"), ("pdf", "PDF")]:
+    page.reload()
+    page.get_by_text("Upload a screenshot or PDF", exact=True).first.click()
     file = Path(tmp) / f"test.{suffix}"
     image.save(file, format_name)
     page.locator('input[type="file"]').first.set_input_files(file)
     page.get_by_role("button", name="Extract text").click()
     page.wait_for_function("document.querySelector('textarea').value.includes('registration fee')")
     print("Extracted", suffix)
-   page.locator('input[type="file"]').first.set_input_files(
-    {"name": "broken.pdf", "mimeType": "application/pdf", "buffer": b"invalid pdf"})
-   page.get_by_role("button", name="Extract text").click()
-   page.get_by_text("Couldn’t read this file.", exact=False).wait_for()
-   assert "registration fee" in page.get_by_label("Offer text").input_value()
   page.wait_for_timeout(800)
   browser.close()
 finally:
