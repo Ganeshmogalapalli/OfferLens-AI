@@ -1,0 +1,27 @@
+<script>
+if (!document.querySelector('link[rel="manifest"]')) {
+  const icons = [192,512].map(size => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(size/100,size/100);
+    ctx.fillStyle='#102f42';
+    ctx.fillRect(0,0,100,100);
+    ctx.strokeStyle='#92f2d0';
+    ctx.lineWidth=6;
+    ctx.lineJoin=ctx.lineCap='round';
+    ctx.stroke(new Path2D('M50 15 L79 26 V48 Q79 70 50 85 Q21 70 21 48 V26 Z M36 48 L47 59 L65 38'));
+    return {src:canvas.toDataURL(),sizes:size+'x'+size,type:'image/png'};
+  });
+  const base = location.origin + location.pathname;
+  const manifest = {name:'OfferLens',short_name:'OfferLens',start_url:base,id:base,
+    display:'standalone',background_color:'#f1f6f7',theme_color:'#102f42',icons};
+  for (const [rel,href] of [['apple-touch-icon',icons[0].src],
+       ['manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest))]]) {
+    const link=document.createElement('link');
+    link.rel=rel;
+    link.href=href;
+    document.head.appendChild(link);
+  }
+}
+</script>

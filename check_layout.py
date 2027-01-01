@@ -1,0 +1,52 @@
+import subprocess,sys,time,os
+from playwright.sync_api import sync_playwright
+os.environ["OFFERLENS_PHONE"]="127.0.0.1"
+server=subprocess.Popen([sys.executable,"-m","streamlit","run","app.py","--server.address=127.0.0.1","--server.port=8597","--server.headless=true"])
+try:
+ time.sleep(3)
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(channel="chrome",headless=True)
+  page=browser.new_page()
+  page.on("requestfailed",lambda r:print("FAILED",r.url,r.failure))
+  page.on("response",lambda r:print("STATUS",r.status,r.url) if r.status>=400 else None)
+  page.goto("http://127.0.0.1:8597")
+  page.get_by_text("Fee sample",exact=True).wait_for()
+  page.get_by_text("Connect a phone on this Wi-Fi").click()
+  page.wait_for_timeout(800)
+  assert page.locator('#phone-qr').evaluate("im=>im.naturalWidth") > 0
+  page.get_by_text("Connect a phone on this Wi-Fi").click()
+  page.get_by_text("Prepare your reply").wait_for()
+  cdp=page.context.new_cdp_session(page)
+  print("manifest",cdp.send("Page.getAppManifest").get("errors"))
+  print("install",cdp.send("Page.getInstallabilityErrors"))
+  for width in (360,1366):
+   page.set_viewport_size(dict(width=width,height=850))
+   page.wait_for_timeout(600)
+   print(width,page.evaluate("document.documentElement.scrollWidth"),page.locator(".headline").bounding_box())
+   page.screenshot(path=f"view{width}.png")
+  page.get_by_text("Fee sample",exact=True).click()
+  page.get_by_text("Download review",exact=True).wait_for()
+  page.set_viewport_size(dict(width=360,height=800))
+  page.get_by_text("Why this score?",exact=True).click()
+  page.get_by_text("SHAP word contributions").wait_for()
+  print(page.evaluate("document.documentElement.scrollWidth"),page.get_by_text("Why this score?",exact=True).bounding_box())
+  page.get_by_text("Copy a follow-up message").click()
+  with page.expect_download() as d:page.get_by_text("Download review",exact=True).click()
+  print(d.value.suggested_filename)
+  assert d.value.failure() is None
+  assert "Suggested follow-up" in d.value.path().read_text(encoding="utf8")
+  page.get_by_text("Internship sample",exact=True).click()
+  page.get_by_text("Internship overview",exact=True).wait_for()
+  page.get_by_role("tab",name="Career match").click()
+  page.get_by_label("Résumé or skills").fill("Python and SQL")
+  page.get_by_label("Résumé or skills").blur()
+  page.get_by_text("Download skill review",exact=True).wait_for()
+  page.get_by_role("tab",name="Compare").click()
+  page.get_by_label("Offer B",exact=True).fill("Remote developer role with SQL and Excel. Work with our team for three months.")
+  page.get_by_label("Offer B",exact=True).blur()
+  page.get_by_text("Download comparison",exact=True).wait_for()
+  print("Comparison width", page.evaluate("document.documentElement.scrollWidth"))
+  page.wait_for_timeout(800)
+  browser.close()
+finally:
+ server.terminate()

@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!app.py
+!career.py
+!engine.py
+!documents.py
+!views.py
+!header.html
+!install.html
+!india.joblib
+!requirements.txt
+!.streamlit/
+.streamlit/*
+!.streamlit/config.toml

@@ -1,0 +1,26 @@
+# Only include reviewed project files. New files stay private by default.
+/*
+!/.gitignore
+!/.dockerignore
+!/Dockerfile
+!/README.md
+!/requirements.txt
+!/Start.cmd
+!/Start Phone.cmd
+!/app.py
+!/career.py
+!/documents.py
+!/engine.py
+!/phone.py
+!/views.py
+!/train.py
+!/test_career.py
+!/test_review.py
+!/check_layout.py
+!/header.html
+!/install.html
+!/.streamlit/
+/.streamlit/*
+!/.streamlit/config.toml
+# Bundled classifier required by the app. Review before publication.
+!/india.joblib
