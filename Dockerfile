@@ -4,6 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py documents.py career.py views.py engine.py header.html install.html india.joblib ./
+COPY visuals/ visuals/
 COPY .streamlit/config.toml .streamlit/config.toml
 RUN useradd -m offerlens
 USER offerlens

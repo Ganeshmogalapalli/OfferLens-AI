@@ -6,6 +6,8 @@
 !documents.py
 !views.py
 !header.html
+!visuals/
+!visuals/*.webp
 !install.html
 !india.joblib
 !requirements.txt

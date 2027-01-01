@@ -1,46 +1,68 @@
 <style>
-.block-container{max-width:1160px;padding:3.8rem 2rem 4rem}
-.stApp{background:#f4f7f4;color:#142f40}
-.stApp :is(h1,h2,h3,h4),.banner .headline{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.025em;font-weight:600}
-.banner{position:relative;overflow:hidden;background:radial-gradient(ellipse at 95% 90%,#137d77,transparent 55%),#102f42;color:white;padding:28px 34px;border-radius:24px;margin-bottom:6px}
-.brand{display:flex;align-items:center;gap:10px;color:#92f2d0;letter-spacing:2.6px;font-weight:800;font-size:13px}
-.banner .headline{margin:0!important;color:white;font-size:clamp(25px,3.3vw,39px);line-height:1.13;letter-spacing:-1.3px;padding:14px 0 9px;max-width:75%}
-.intro{font-size:16px;color:#d8ebed;max-width:72%;line-height:1.45}
-.art{position:absolute;right:3%;height:100%;top:0;width:22%}
-.st-key-inputcard,.st-key-reviewcard,.st-key-career_input,.st-key-career_review,.stApp [data-testid="stForm"]{background:#fff;border-radius:20px;box-shadow:0 6px 26px #18364b08}
-.stApp [data-baseweb="tab-list"]{gap:12px}
-.stApp [data-baseweb="tab"]{min-height:44px;padding-inline:8px}
-.stApp [data-baseweb="tab"][aria-selected="true"]{background:#e4f0e9;border-radius:10px 10px 0 0}
-.stApp [data-testid="stCaptionContainer"] p{color:#49616b}
-[data-testid="stMetricValue"]{font-weight:700;letter-spacing:-1px}
-.stApp button[kind]{border-radius:12px;min-height:46px;font-weight:600}
-.stApp textarea{font-size:16px;line-height:1.55}
-.stApp [data-testid="stText"] pre,.stApp pre{white-space:pre-wrap;overflow-wrap:anywhere}
-.stApp [data-testid="stText"] pre{font:inherit;line-height:1.55}
-.track{height:7px;border-radius:6px;background:#e8edf3;margin:5px 0 17px}
-.track i{display:block;height:100%;border-radius:6px}
-.step{display:flex;align-items:flex-start;gap:14px;padding:15px 0;border-bottom:1px solid #e6edf0;line-height:1.45}
-.step b{background:#e0f6ee;color:#08695e;border-radius:12px;padding:8px 10px;font-size:14px}
-.step strong{display:block;margin-bottom:4px}
-.step span{color:#506576;font-size:15px}
-@media(max-width:760px){
-.block-container{padding:4rem 14px 3rem}
-.banner{padding:19px;border-radius:18px}
-.banner .headline{max-width:100%;font-size:26px;letter-spacing:-.7px}
-.art{display:none}.intro{font-size:14px;max-width:100%}
-.stApp [data-baseweb="tab-list"]{gap:10px}
-.stApp [data-baseweb="tab"] p{font-size:13px}
-.st-key-actions [data-testid="stHorizontalBlock"],.st-key-samples [data-testid="stHorizontalBlock"]{flex-wrap:nowrap;gap:8px}
-.st-key-actions [data-testid="stColumn"],.st-key-samples [data-testid="stColumn"]{min-width:0!important}
-.st-key-samples button p{font-size:13px}
+:root {
+  --paper:#f5f1e9;
+  --ink:#17223b;
+  --muted:#4b5368;
+  --line:#ded8cc;
+  --accent:#4a3e99;
+  --lavender:#eeeaf9;
+}
+.stApp { background:var(--paper); color:var(--ink); }
+.block-container { max-width:1200px; padding:4rem 2rem 4rem; }
+.stApp :is(h1,h2,h3,h4) { font-family:Georgia,serif; font-weight:500; letter-spacing:-.035em; color:var(--ink); }
+.stApp [data-testid="stCaptionContainer"],.stApp [data-testid="stCaptionContainer"] :is(p,span) { color:var(--muted); }
+.wordmark { display:flex; align-items:center; gap:.8rem; padding:.1rem 0 .95rem; border-bottom:1px solid var(--line); }
+.wordmark strong { font-family:Georgia,serif; font-size:1.65rem; font-weight:600; letter-spacing:-.05em; color:var(--ink); }
+.wordmark .logo-mark { display:grid; place-items:center; width:31px; height:31px; border-radius:50%; background:#202648; color:#f9e1a4; font-size:17px; }
+.section-hero { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); min-height:248px; overflow:hidden; isolation:isolate; position:relative; border-radius:20px; background:#202648; color:#fff; }
+.section-hero .hero-copy { display:flex; flex-direction:column; justify-content:center; padding:2rem clamp(1.3rem,4vw,3.5rem); }
+.section-hero .headline { color:#fff; font-size:clamp(2rem,4.1vw,3.6rem); line-height:1.02; padding:0; margin:0 0 .85rem; text-wrap:balance; }
+.section-hero p { color:#e4e1ee; max-width:38ch; margin:0; line-height:1.55; }
+.section-hero img { width:100%; height:100%; min-height:0; max-height:275px; object-fit:cover; display:block; }
+.st-key-inputcard,.st-key-reviewcard,.st-key-career_input,.st-key-career_review,.stApp [data-testid="stForm"] { background:#fffdf8; border-color:var(--line); border-radius:18px; }
+.stApp [data-baseweb="tab-list"] { gap:.35rem; margin-bottom:.35rem; }
+.stApp [data-baseweb="tab"] { min-height:46px; padding-inline:.85rem; border-radius:10px; }
+.stApp [data-baseweb="tab"][aria-selected="true"] { background:var(--lavender); color:#3d327e; }
+.stApp button[kind] { border-radius:9px; min-height:44px; font-weight:650; }
+.stApp textarea,.stApp input { font-size:16px; line-height:1.5; }
+.stApp [data-testid="stText"],.stApp [data-testid="stText"] pre { font-family:inherit; line-height:1.55; }
+.stApp [data-testid="stText"] pre,.stApp pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+.stApp [data-testid="stMetric"] { background:var(--lavender); border:1px solid #e2dbf0; border-radius:12px; padding:.65rem .8rem; }
+.stApp [data-testid="stMetricValue"] { color:#30265d; font-family:Georgia,serif; font-variant-numeric:tabular-nums; }
+.stApp [data-testid="stAlert"] { border-radius:11px; }
+.track { height:6px; border-radius:6px; background:#ebe6df; margin:5px 0 16px; }
+.track i { display:block; height:100%; border-radius:6px; }
+.review-list { padding:0; margin:.4rem 0; list-style:none; }
+.review-list li { border-top:1px solid var(--line); padding:.75rem 0; }
+.review-list strong { display:block; color:var(--ink); }
+.review-list span { color:var(--muted); }
+.response-card { border:1px solid var(--line); border-radius:13px; background:#fffdf8; padding:.85rem 1rem; overflow-wrap:anywhere; }
+.response-card strong { color:#30265d; }
+.response-card blockquote { margin:.5rem 0; padding-left:.7rem; border-left:3px solid #c1b3e8; white-space:pre-line; }
+.response-card p { margin:.35rem 0 0; color:var(--muted); }
+.response-card .skill-pills { display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0 0; }
+.skill-pills span { border:1px solid #dfd5ef; background:var(--lavender); border-radius:999px; padding:.18rem .6rem; }
+.comparison { border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#fffdf8; }
+.comparison-row { display:grid; grid-template-columns:minmax(8rem,.6fr) repeat(2,minmax(0,1fr)); }
+.comparison-row > * { padding:.75rem .9rem; overflow-wrap:anywhere; }
+.comparison-row:not(:last-child) { border-bottom:1px solid var(--line); }
+.comparison-head,.comparison-row .field { color:#30265d; background:#eeeaf9; font-weight:650; }
+.comparison-row .value { white-space:pre-line; }
+.comparison-row .value + .value { border-left:1px solid var(--line); }
+@media(max-width:760px) {
+  .block-container { padding:3.4rem .85rem 2rem; }
+  .section-hero { grid-template-columns:minmax(0,1fr); }
+  .section-hero .hero-copy { padding:1.35rem; }
+  .section-hero img { height:145px; }
+  .stApp [data-baseweb="tab"] { padding-inline:.45rem; }
+  .stApp [data-baseweb="tab"] p { font-size:13px; }
+  .st-key-actions [data-testid="stHorizontalBlock"],.st-key-samples [data-testid="stHorizontalBlock"] { flex-wrap:nowrap; gap:8px; }
+  .st-key-actions [data-testid="stColumn"],.st-key-samples [data-testid="stColumn"] { min-width:0!important; }
+  .st-key-samples button p { font-size:13px; }
+  .comparison-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .comparison-row > * { padding:.6rem; font-size:.92rem; }
+  .comparison-row .field,.comparison-head > :first-child { grid-column:1/-1; }
+  .comparison-head > :first-child { display:none; }
 }
 </style>
-<div class="banner">
-<div class="brand"><svg width="23" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 22 6v7q-1 7-10 11Q3 20 2 13V6Z"/><path d="m7 12 4 4 6-7"/></svg> OFFERLENS</div>
-<h1 class="headline">Check a job offer before you reply.</h1>
-<div class="intro">Spot warning signs, match your skills and compare opportunities.</div>
-<svg class="art" aria-hidden="true" viewBox="0 0 230 190" fill="none">
-<g stroke="#84e5ce" opacity=".25"><circle cx="120" cy="95" r="86"/><circle cx="120" cy="95" r="106"/><circle cx="120" cy="95" r="66"/></g>
-<g transform="rotate(-9 110 95)"><rect x="63" y="28" width="103" height="131" rx="13" fill="#65cebb"/><rect x="56" y="23" width="103" height="131" rx="13" fill="#eafff9"/><path d="M73 48h40" stroke="#11695f" stroke-width="8" stroke-linecap="round"/><path d="M73 70h67M73 84h53M73 98h64M73 112h30" stroke="#9ccbc4" stroke-width="5" stroke-linecap="round"/></g>
-<path d="m169 132 26 28" stroke="#94fad0" stroke-width="15" stroke-linecap="round"/><circle cx="144" cy="108" r="37" fill="#0e4854" stroke="#94fad0" stroke-width="7"/><path d="m126 108 13 13 23-27" stroke="#94fad0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-</svg></div>
+<div class="wordmark"><span class="logo-mark" aria-hidden="true">✦</span><strong>OfferLens</strong></div>

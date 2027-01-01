@@ -1,5 +1,6 @@
 import streamlit as st
 from hashlib import sha256
+from html import escape
 from urllib.parse import quote_plus
 from career import SKILLS, contacts, domain, match, graduation_check
 from documents import extract
@@ -114,10 +115,13 @@ def career_view(offer):
             st.info("No supported skills found in the offer. Compare the requirements manually.")
             return
         st.metric("Skill names found in both texts", f"{len(have)} of {total}", border=True)
-        st.write("**Matched skills**")
-        st.text(", ".join(have) or "No matching skill names")
-        st.write("**Skills to review**")
-        st.text(", ".join(missing) or "All recognised terms appear in both.")
+        for label, names, empty in [
+            ("Matched skills", have, "No matching skill names"),
+            ("Skills to review", missing, "All recognised skills appear in both texts."),
+        ]:
+            content = ('<div class="skill-pills">' + ''.join(f"<span>{escape(name)}</span>" for name in names) + "</div>"
+                       if names else f"<p>{escape(empty)}</p>")
+            st.html(f'<article class="response-card"><strong>{label}</strong>{content}</article>')
         plan = [f"{name} — {SKILLS[name]}" for name in missing]
         if plan:
             st.markdown("#### Practice ideas")
@@ -133,7 +137,6 @@ def career_view(offer):
 
 
 def compare_view(first, get_model):
-    st.subheader("Compare two opportunities")
     st.caption("Paste both offers below. Add your résumé in Career match to see how your skills line up.")
     reuse_offer(first, "compare_a", "Copy Check offer text into Offer A")
     with st.form("compare_form"):
@@ -172,11 +175,14 @@ def compare_view(first, get_model):
         })
     st.caption("Compare the terms directly. A low score does not confirm authenticity.")
     lines = ["OfferLens comparison"]
+    rows = ['<div class="comparison-row comparison-head"><span>Details</span><span>Offer A</span><span>Offer B</span></div>']
     for label in records[0]:
-        st.markdown("**" + label + "**")
+        cells = [f'<strong class="field">{escape(label)}</strong>']
         lines.append(label)
-        for letter, column, record in zip("AB", st.columns(2), records):
+        for letter, record in zip("AB", records):
             value = record[label] or "Not identified"
-            column.text(f"{letter}  ·  {value}")
+            cells.append(f'<div class="value" aria-label="Offer {letter}">{escape(value)}</div>')
             lines.append(f"{letter}  ·  {value}")
+        rows.append('<div class="comparison-row">' + ''.join(cells) + '</div>')
+    st.html('<section class="comparison" aria-label="Offer comparison results">' + ''.join(rows) + '</section>')
     st.download_button("Download comparison", "\n".join(lines), "OfferLens-comparison.txt", on_click="ignore")

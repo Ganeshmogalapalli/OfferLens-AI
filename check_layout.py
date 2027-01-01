@@ -29,14 +29,16 @@ try:
   assert page.locator('#phone-qr').evaluate("im=>im.naturalWidth") > 0
   page.get_by_text("Connect a phone on this Wi-Fi").click()
   page.get_by_text("Prepare your reply").wait_for()
+  assert page.get_by_text("Use OfferLens on your phone",exact=True).count() == 0
   cdp=page.context.new_cdp_session(page)
   print("manifest",cdp.send("Page.getAppManifest").get("errors"))
   print("install",cdp.send("Page.getInstallabilityErrors"))
   for width in (360,1366):
    page.set_viewport_size(dict(width=width,height=850))
    page.wait_for_timeout(600)
-   print(width,page.evaluate("document.documentElement.scrollWidth"),page.locator(".headline").bounding_box())
+   print(width,page.evaluate("document.documentElement.scrollWidth"),page.locator(".headline:visible").bounding_box())
    assert page.evaluate("document.documentElement.scrollWidth") <= width
+   assert page.locator(".section-hero img:visible").evaluate("image => image.naturalWidth") > 0
    page.screenshot(path=f"view{width}.png")
   page.get_by_text("Fee sample",exact=True).click()
   page.get_by_text("Download review",exact=True).wait_for()
@@ -53,6 +55,7 @@ try:
   page.get_by_text("Internship sample",exact=True).click()
   page.get_by_text("Internship overview",exact=True).wait_for()
   page.get_by_role("tab",name="Career match").click()
+  assert page.locator(".section-hero img:visible").evaluate("image => image.naturalWidth") > 0
   page.get_by_label("Job description", exact=True).fill("Required skills: Python and Docker.")
   page.get_by_label("Résumé or skills").fill("Python and SQL")
   page.get_by_role("button",name="Check skills").click()
@@ -66,6 +69,7 @@ try:
    page.get_by_text("Download skill review",exact=True).click()
   assert "Interview checklist" in skill_download.value.path().read_text(encoding="utf8")
   page.get_by_role("tab",name="Compare").click()
+  assert page.locator(".section-hero img:visible").evaluate("image => image.naturalWidth") > 0
   page.get_by_role("button",name="Compare offers").click()
   page.get_by_text("Add text to both offers",exact=False).wait_for()
   page.get_by_label("Offer A",exact=True).fill("On-site Python internship with training for four weeks.")

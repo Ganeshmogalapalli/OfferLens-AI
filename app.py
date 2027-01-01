@@ -17,12 +17,19 @@ def fill(value):
 import re
 from base64 import b64encode
 
-def svg_image(match):
-    svg = match[0].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor', '#92f2d0')
-    style = 'class="art"' if 'class="art"' in svg else 'width="23" height="26"'
-    return f'<img {style} alt="" src="data:image/svg+xml;base64,{b64encode(svg.encode()).decode()}">'
+st.html(path.with_name("header.html").read_text(encoding="utf-8-sig"))
 
-st.html(re.sub(r"<svg .*?</svg>", svg_image, path.with_name("header.html").read_text(encoding="utf8"), flags=re.S))
+
+@st.cache_data(show_spinner=False)
+def section_image(filename):
+    return b64encode((path.parent / "visuals" / filename).read_bytes()).decode("ascii")
+
+
+def section_intro(title, description, image):
+    artwork = section_image(image)
+    st.html(f'<section class="section-hero"><div class="hero-copy">'
+            f'<h1 class="headline">{escape(title)}</h1><p>{escape(description)}</p></div>'
+            f'<img alt="" src="data:image/webp;base64,{artwork}"></section>')
 import os
 from io import BytesIO
 host = os.getenv("OFFERLENS_PHONE")
@@ -46,6 +53,7 @@ from views import contact_review, career_view, compare_view
 
 checker, career, compare = st.tabs(["Check offer", "Career match", "Compare"])
 with checker:
+    section_intro("Check a job offer before you reply.", "Spot unusual requests and see what to confirm with the employer.", "check.webp")
     left, right = st.columns([1, 1.12], gap="large")
     with left, st.container(border=True, key="inputcard"):
         st.subheader("Your offer")
@@ -96,12 +104,14 @@ with checker:
         st.subheader("Offer review")
         if not st.session_state.get("checked") or not text.strip():
             st.caption("Your review will appear here. Start with a sample or add your own offer.")
-            for i, (title, detail) in enumerate([
+            review_steps = [
                 ("Check for unusual requests", "See the exact sentences that mention fees, account details or pressure to install software."),
                 ("Review the terms", "Find pay amounts, work arrangements and recruiter contact details in one place."),
                 ("Prepare your reply", "Copy a follow-up message and download your review.")
-            ], 1):
-                st.html(f'<div class="step"><b>0{i}</b><div><strong>{title}</strong><span>{detail}</span></div></div>')
+            ]
+            st.html('<ul class="review-list">' + ''.join(
+                f'<li><strong>{escape(title)}</strong><span>{escape(detail)}</span></li>'
+                for title, detail in review_steps) + '</ul>')
             st.caption("OfferLens checks the wording of a message. It cannot verify an employer or confirm that a job exists.")
         else:
             try:
@@ -164,9 +174,8 @@ with checker:
                     st.write("No matching warning phrases. Continue with the checks below.")
                     report.append("No matching warning phrases.")
                 for category, (title, line, advice) in zip(labels, notes):
-                    st.markdown("#### " + category)
-                    st.text(line)
-                    st.caption(advice)
+                    st.html(f'<article class="response-card"><strong>{escape(category)}</strong>'
+                            f'<blockquote>{escape(line)}</blockquote><p>{escape(advice)}</p></article>')
                     report.extend([category, line, advice, ""])
                 st.markdown("#### Next steps")
                 import hashlib
@@ -182,9 +191,8 @@ with checker:
                     st.write("No supported details found. Ask for the job reference, pay terms and official contact details.")
                     report.append("No supported details found.")
                 for label, values, tip in found:
-                    st.markdown("**" + label + "**")
-                    st.text("  ·  ".join(values))
-                    st.caption(tip)
+                    st.html(f'<article class="response-card"><strong>{escape(label)}</strong>'
+                            f'<blockquote>{escape(" · ".join(values))}</blockquote><p>{escape(tip)}</p></article>')
                     report.extend([label, *values, tip, ""])
             with why:
                 if score is None:
@@ -224,10 +232,8 @@ with checker:
                            mime="text/plain", icon=":material/download:", width="stretch", on_click="ignore")
             st.caption("The report includes extracted details and flagged sentences. Review before sharing.")
 with career:
+    section_intro("See how your skills fit.", "Pair your résumé with a job description and prepare examples for your interview.", "career.webp")
     career_view(text)
 with compare:
+    section_intro("Put both offers side by side.", "Compare pay, work arrangements, skill fit and requests worth checking.", "compare.webp")
     compare_view(text, lambda: load(path, path.stat().st_mtime_ns))
-
-with st.expander("Use OfferLens on your phone"):
-    st.write("Open the app in your phone browser. In Safari choose Share → Add to Home Screen. In Chrome look for Install app or Add to Home screen.")
-    st.caption("Installation depends on the browser and HTTPS. A local Wi-Fi address may only support a shortcut. Analysis needs a running server.")
