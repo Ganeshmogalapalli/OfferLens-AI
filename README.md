@@ -50,9 +50,9 @@ The internship sample paraphrases Amazon listing 10572995. The fictional fee sam
 
 ## Career assistant
 
-Use Check offer first. Career match reads that text and accepts a pasted skills list or a PDF, JPEG or PNG resume. Check skills compares recognised terms, including optional terms and alternatives. The percentage is keyword coverage, not a hiring prediction. Graduation years are matched literally, so read the original date ranges. Clear resume separately from the offer.
+Paste a job description directly in Career match or copy it from Check offer. Paste your skills or import a PDF, JPEG or PNG resume. Check skills lists recognised names found in both texts and skills to review. Check the listing for preferred skills and alternatives. Graduation years are matched literally, so read the original date ranges.
 
-Compare uses the current offer and a second pasted description. It shares the same cached model and, when provided, the same resume. Reports can include details from your text. Review before sharing.
+Paste both descriptions directly into Compare, or copy Check offer text into Offer A. Compare uses the same fraud model and the resume submitted in Career match. Review reports before sharing.
 
 Offer details compares domains against an independently supplied domain. The optional careers search sends the company name to Google only when opened. No live employer, email ownership or link verification is performed. Selected Hindi and Telugu text patterns are supported. Image recognition is not optimised for these scripts. Predominantly regional text receives no fraud probability.
 

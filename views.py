@@ -6,12 +6,17 @@ from documents import extract
 from engine import details, inspect_offer, opportunity_summary
 
 
-def submitted(label, key, *inputs):
-    ready = all(value.strip() for value in inputs)
+def submitted(key, clicked, *inputs):
     fingerprint = tuple(sha256(value.encode()).digest() for value in inputs)
-    if st.button(label, key=key, type="primary", width="stretch", disabled=not ready):
+    if clicked:
         st.session_state[key + "_inputs"] = fingerprint
-    return ready and st.session_state.get(key + "_inputs") == fingerprint
+    return st.session_state.get(key + "_inputs") == fingerprint
+
+
+def reuse_offer(offer, key, label):
+    if offer.strip():
+        st.button(label, key=key + "_reuse",
+                  on_click=st.session_state.update, args=({key: offer},))
 
 
 def contact_review(text, report):
@@ -44,9 +49,8 @@ def career_view(offer):
     left, right = st.columns(2, gap="large")
     with left, st.container(border=True):
         st.subheader("Your experience")
-        st.caption("Use the offer from Check offer. Remove names, addresses and contact details from your résumé.")
-        if offer.strip():
-            st.text(offer.strip()[:150])
+        st.caption("Paste the job description and your skills. Remove personal information from your résumé.")
+        reuse_offer(offer, "skills_offer", "Copy job description from Check offer")
         with st.expander("Import a résumé"):
             file = st.file_uploader("Résumé PDF or image", type=["pdf","png","jpg","jpeg"],
                                     key=f"cv_{st.session_state.get('resume_version',0)}", max_upload_size=10)
@@ -62,17 +66,18 @@ def career_view(offer):
                         st.warning(f"Unread pages: {missing}")
                 except Exception:
                     st.error("Couldn’t read the résumé. Try pasted text or an unlocked PDF.")
-        resume = st.text_area("Résumé or skills", key="resume", height=200,
-                              placeholder="Python, Excel, SQL … or paste your experience")
-        run, clear = st.columns(2)
-        with run:
-            checked = submitted("Check skills", "skills", offer, resume)
-        clear.button("Clear résumé", on_click=clear_resume, width="stretch")
+        with st.form("skills_form"):
+            offer = st.text_area("Job description", key="skills_offer", height=140)
+            resume = st.text_area("Résumé or skills", key="resume", height=160,
+                                  placeholder="Python, Excel, SQL … or paste your experience")
+            clicked = st.form_submit_button("Check skills", type="primary", width="stretch")
+        checked = submitted("skills", clicked, offer, resume)
+        st.button("Clear résumé", on_click=clear_resume)
     with right, st.container(border=True):
-        st.subheader("Skill coverage")
-        st.caption("Counts recognised skills mentioned in both texts. Optional skills and alternatives count too. This cannot determine eligibility.")
+        st.subheader("Skill review")
+        st.caption("Review skills mentioned in the listing. Confirm which are required, preferred or alternatives.")
         if not offer.strip():
-            st.info("Add a job description in Check offer to begin.")
+            st.info("Add a job description to begin.")
             return
         overview = opportunity_summary(offer)
         for field in ("Who can apply", "Skills and experience"):
@@ -93,11 +98,10 @@ def career_view(offer):
         if not total:
             st.info("No supported skills found in the offer. Compare the requirements manually.")
             return
-        st.metric("Skills mentioned in your résumé", f"{len(have)} of {total}", border=True)
-        st.progress(len(have) / total, text=f"{len(have)/total:.0%} keyword coverage")
-        st.write("**In both**")
+        st.metric("Skill names found in both texts", f"{len(have)} of {total}", border=True)
+        st.write("**Matched skills**")
         st.text(", ".join(have) or "No matching skill names")
-        st.write("**Not found in your résumé**")
+        st.write("**Skills to review**")
         st.text(", ".join(missing) or "All recognised terms appear in both.")
         plan = [f"{name} — {SKILLS[name]}" for name in missing]
         if plan:
@@ -111,15 +115,18 @@ def career_view(offer):
 
 def compare_view(first, get_model):
     st.subheader("Compare two opportunities")
-    st.caption("Offer A comes from Check offer. Change it there. Add your résumé in Career match to compare skill coverage.")
-    a,b = st.columns(2)
-    with a:
-        st.markdown("**Offer A**")
-        st.text(first.strip()[:350] or "Add the first offer in Check offer.")
-    second = b.text_area("Offer B", height=145, placeholder="Paste the second offer here")
-    with b:
-        checked = submitted("Compare offers", "comparison", first, second)
+    st.caption("Paste both offers below. For skill comparisons, submit your résumé or skills in Career match.")
+    reuse_offer(first, "compare_a", "Copy Check offer text into Offer A")
+    with st.form("compare_form"):
+        a, b = st.columns(2)
+        first = a.text_area("Offer A", key="compare_a", height=175, placeholder="Paste the first offer here")
+        second = b.text_area("Offer B", key="compare_b", height=175, placeholder="Paste the second offer here")
+        clicked = st.form_submit_button("Compare offers", type="primary", width="stretch")
+    checked = submitted("comparison", clicked, first, second)
     if not checked:
+        return
+    if not (first.strip() and second.strip()):
+        st.warning("Add text to both offers, then select Compare offers.")
         return
     resume = st.session_state.get("resume", "")
     try:

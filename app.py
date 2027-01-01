@@ -82,8 +82,10 @@ with checker:
                             on_change=lambda: st.session_state.update(checked=False))
         with st.container(key="actions"):
             a,b = st.columns([2,1])
-        if a.button("Analyse offer  →", type="primary", width="stretch", disabled=not text.strip()):
-            st.session_state.checked = True
+        if a.button("Analyse offer  →", type="primary", width="stretch"):
+            st.session_state.checked = bool(text.strip())
+            if not st.session_state.checked:
+                st.warning("Paste offer text or extract text from a file first.")
         b.button("Clear", on_click=reset, width="stretch")
         st.caption(f"{len(text.split())} words")
 

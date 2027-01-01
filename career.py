@@ -22,12 +22,31 @@ for name in "Java|C++|C#|TypeScript|Node.js|Angular|Vue|Go|Rust|Django|Flask|Fas
     SKILLS[name] = f"Practise {name} on a small example from the listed duties and document your result."
 ALIASES = {"JavaScript": ["JS"], "React": ["React.js", "ReactJS"], "Node.js": ["NodeJS"],
            "Machine Learning": ["ML"], "AWS": ["Amazon Web Services"], "Power BI": ["PowerBI"],
-           "Excel": ["MS Excel"], "Python": ["Python3"], "Problem Solving": ["problem-solving"]}
+           "Excel": ["MS Excel"], "Python": ["Python3", "Python 3"], "Problem Solving": ["problem-solving"],
+           "Java": ["Core Java"], "Go": ["Golang"], "GCP": ["Google Cloud Platform"],
+           "NLP": ["Natural Language Processing"], "SEO": ["Search Engine Optimization", "Search Engine Optimisation"],
+           "PostgreSQL": ["Postgres"], "Kubernetes": ["K8s"], "Communication": ["communication skills"]}
+
+SKILL_PATTERNS = {
+    name: tuple(re.compile(r"(?<![\w+#])" + re.escape(term) + r"(?![\w+#])",
+                           0 if term == "Go" else re.I)
+                for term in [name, *ALIASES.get(name, [])])
+    for name in SKILLS
+}
+
+# Only skip clear, local negation. Keep the original offer visible for ambiguous terms.
+NEGATED_BEFORE = re.compile(
+    r"\b(?:no (?:prior )?(?:experience|knowledge|skills?) (?:with|in|of)|"
+    r"(?:do not|don['’]t) (?:know|use)|unfamiliar with)\s+$", re.I)
+NEGATED_AFTER = re.compile(r"^\s*(?:is\s+)?(?:not required|not needed)\b", re.I)
 
 def skills(text):
-    return {name for name in SKILLS if any(re.search(
-        r"(?<![\w+#])" + re.escape(term) + r"(?![\w+#])", text, 0 if term == "Go" else re.I)
-        for term in [name, *ALIASES.get(name, [])])}
+    return {
+        name for name, patterns in SKILL_PATTERNS.items()
+        if any(not NEGATED_BEFORE.search(text[max(0, hit.start()-60):hit.start()])
+               and not NEGATED_AFTER.match(text[hit.end():hit.end()+40])
+               for pattern in patterns for hit in pattern.finditer(text))
+    }
 
 def match(offer, resume):
     wanted, known = skills(offer), skills(resume)

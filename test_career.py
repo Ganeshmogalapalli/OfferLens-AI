@@ -9,6 +9,11 @@ class CareerTests(unittest.TestCase):
         self.assertEqual(match("Java, JavaScript, Python, C++", "JS and C++"),
                          (["C++", "JavaScript"], ["Java", "Python"]))
         self.assertEqual(match("No recognised terms", "Java"), ([], []))
+        self.assertEqual(match("Python 3, PostgreSQL. Docker is not required.",
+                               "Python3 and Postgres. No experience with Docker."),
+                         (["PostgreSQL", "Python"], []))
+        self.assertEqual(match("Docker and SQL", "No experience with Docker. I use SQL."),
+                         (["SQL"], ["Docker"]))
 
     def test_graduation(self):
         self.assertIn("No matching year", graduation_check("2027 batch", "Graduation: 2028"))
