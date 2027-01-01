@@ -1,16 +1,22 @@
 <style>
 .block-container{max-width:1160px;padding:3.8rem 2rem 4rem}
-.stApp{background:#f1f6f7;color:#142f40}
+.stApp{background:#f4f7f4;color:#142f40}
+.stApp :is(h1,h2,h3,h4),.banner .headline{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.025em;font-weight:600}
 .banner{position:relative;overflow:hidden;background:radial-gradient(ellipse at 95% 90%,#137d77,transparent 55%),#102f42;color:white;padding:28px 34px;border-radius:24px;margin-bottom:6px}
 .brand{display:flex;align-items:center;gap:10px;color:#92f2d0;letter-spacing:2.6px;font-weight:800;font-size:13px}
 .banner .headline{margin:0!important;color:white;font-size:clamp(25px,3.3vw,39px);line-height:1.13;letter-spacing:-1.3px;padding:14px 0 9px;max-width:75%}
 .intro{font-size:16px;color:#d8ebed;max-width:72%;line-height:1.45}
 .art{position:absolute;right:3%;height:100%;top:0;width:22%}
-.st-key-inputcard,.st-key-reviewcard{background:white;border-radius:20px;box-shadow:0 6px 26px #18364b08}
+.st-key-inputcard,.st-key-reviewcard,.st-key-career_input,.st-key-career_review,.stApp [data-testid="stForm"]{background:#fff;border-radius:20px;box-shadow:0 6px 26px #18364b08}
+.stApp [data-baseweb="tab-list"]{gap:12px}
+.stApp [data-baseweb="tab"]{min-height:44px;padding-inline:8px}
+.stApp [data-baseweb="tab"][aria-selected="true"]{background:#e4f0e9;border-radius:10px 10px 0 0}
+.stApp [data-testid="stCaptionContainer"] p{color:#49616b}
 [data-testid="stMetricValue"]{font-weight:700;letter-spacing:-1px}
 .stApp button[kind]{border-radius:12px;min-height:46px;font-weight:600}
 .stApp textarea{font-size:16px;line-height:1.55}
 .stApp [data-testid="stText"] pre,.stApp pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.stApp [data-testid="stText"] pre{font:inherit;line-height:1.55}
 .track{height:7px;border-radius:6px;background:#e8edf3;margin:5px 0 17px}
 .track i{display:block;height:100%;border-radius:6px}
 .step{display:flex;align-items:flex-start;gap:14px;padding:15px 0;border-bottom:1px solid #e6edf0;line-height:1.45}

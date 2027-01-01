@@ -50,7 +50,7 @@ The internship sample paraphrases Amazon listing 10572995. The fictional fee sam
 
 ## Career assistant
 
-Paste a job description directly in Career match or copy it from Check offer. Paste your skills or import a PDF, JPEG or PNG resume. Check skills lists recognised names found in both texts and skills to review. Check the listing for preferred skills and alternatives. Graduation years are matched literally, so read the original date ranges.
+Paste a job description directly in Career match or copy it from Check offer. Paste your skills or import a PDF, JPEG or PNG resume. Check skills lists recognised names found in both texts and skills to review. Open Get ready for the interview to practise with prompts based on those skills. The skill report includes the prompts. Check the listing for preferred skills and alternatives, and read the original graduation date ranges.
 
 Paste both descriptions directly into Compare, or copy Check offer text into Offer A. Compare uses the same fraud model and the resume submitted in Career match. Review reports before sharing.
 

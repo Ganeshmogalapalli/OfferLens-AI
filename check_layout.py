@@ -36,12 +36,13 @@ try:
    page.set_viewport_size(dict(width=width,height=850))
    page.wait_for_timeout(600)
    print(width,page.evaluate("document.documentElement.scrollWidth"),page.locator(".headline").bounding_box())
+   assert page.evaluate("document.documentElement.scrollWidth") <= width
    page.screenshot(path=f"view{width}.png")
   page.get_by_text("Fee sample",exact=True).click()
   page.get_by_text("Download review",exact=True).wait_for()
   page.set_viewport_size(dict(width=360,height=800))
   page.get_by_text("Why this score?",exact=True).click()
-  page.get_by_text("SHAP word contributions").wait_for()
+  page.get_by_text("Words that shaped the score").wait_for()
   print(page.evaluate("document.documentElement.scrollWidth"),page.get_by_text("Why this score?",exact=True).bounding_box())
   page.get_by_text("Copy a follow-up message").click()
   with page.expect_download() as d:page.get_by_text("Download review",exact=True).click()
@@ -58,6 +59,12 @@ try:
   page.get_by_text("Download skill review",exact=True).wait_for()
   page.get_by_text("Matched skills",exact=True).wait_for()
   page.get_by_text("Docker",exact=True).wait_for()
+  page.get_by_text("Get ready for the interview",exact=True).click()
+  page.get_by_text("Choose a project where you used Python.",exact=False).click()
+  assert page.get_by_role("checkbox",name="Choose a project where you used Python",exact=False).is_checked()
+  with page.expect_download() as skill_download:
+   page.get_by_text("Download skill review",exact=True).click()
+  assert "Interview checklist" in skill_download.value.path().read_text(encoding="utf8")
   page.get_by_role("tab",name="Compare").click()
   page.get_by_role("button",name="Compare offers").click()
   page.get_by_text("Add text to both offers",exact=False).wait_for()
@@ -66,6 +73,7 @@ try:
   page.get_by_role("button",name="Compare offers").click()
   page.get_by_text("Download comparison",exact=True).wait_for()
   print("Comparison width", page.evaluate("document.documentElement.scrollWidth"))
+  assert page.evaluate("document.documentElement.scrollWidth") <= 360
   page.get_by_role("tab", name="Check offer").click()
   page.get_by_text("Upload a screenshot or PDF", exact=True).first.click()
   with TemporaryDirectory() as tmp:

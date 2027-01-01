@@ -130,7 +130,7 @@ with checker:
             b.metric("Warning categories", len(labels))
             if score is not None:
                 st.progress(score)
-            st.caption("The model scores wording. Separate phrase checks flag possible scam types and can miss context.")
+            st.caption("The score comes from the wording. The warnings point to requests worth checking.")
             report = ["OFFERLENS  /  Offer review", "Fraud class score: " + score_label,
                       verdict, "The score cannot establish authenticity. Categories are phrase-based.", ""]
             if re.search(r"[\u0900-\u097f\u0c00-\u0c7f]", text):
@@ -190,8 +190,8 @@ with checker:
                 if score is None:
                     st.write("Add more of the original message to see model contributions.")
                 else:
-                    st.markdown("#### SHAP word contributions")
-                    st.caption("Each bar shows how a term shifts fraud log odds relative to blank input. A longer bar means a stronger effect.")
+                    st.markdown("#### Words that shaped the score")
+                    st.caption("Longer bars show words and phrases that had more influence on the score.")
                     report.append("SHAP contributions in log odds (blank reference)")
                     peak = max([abs(v) for group in parts for _,v in group] or [1])
                     for cell, group, label, color in zip(st.columns(2), parts, ["Raised score","Lowered score"], ["#b54225","#087b71"]):

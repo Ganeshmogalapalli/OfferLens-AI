@@ -1,9 +1,10 @@
 [theme]
 base="light"
 primaryColor="#086D68"
-backgroundColor="#F6F8FB"
+backgroundColor="#F4F7F4"
 secondaryBackgroundColor="#FFFFFF"
 textColor="#152641"
+font="sans serif"
 [ browser ]
 gatherUsageStats=false
 [client]

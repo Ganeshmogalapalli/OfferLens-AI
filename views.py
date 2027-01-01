@@ -45,9 +45,24 @@ def clear_resume():
     st.session_state.pop("skills_inputs", None)
 
 
+def interview_checklist(offer, resume, matched, missing):
+    prompts = [f"Choose a project where you used {skill}. Explain what you did and what happened."
+               for skill in matched[:3]]
+    prompts += [f"Prepare to explain what you know about {skill} and how you would learn it."
+                for skill in missing[:2]]
+    prompts += ["Prepare a short answer about why this role interests you.",
+                "Ask what you would work on in the first few weeks and who would guide you."]
+    key = sha256((offer + "\0" + resume).encode()).hexdigest()[:16]
+    with st.expander("Get ready for the interview"):
+        st.caption("Use these prompts to practise with examples from your own experience.")
+        for index, prompt in enumerate(prompts):
+            st.checkbox(prompt, key=f"interview_{key}_{index}")
+    return prompts
+
+
 def career_view(offer):
     left, right = st.columns(2, gap="large")
-    with left, st.container(border=True):
+    with left, st.container(border=True, key="career_input"):
         st.subheader("Your experience")
         st.caption("Paste the job description and your skills. Remove personal information from your résumé.")
         reuse_offer(offer, "skills_offer", "Copy job description from Check offer")
@@ -73,7 +88,7 @@ def career_view(offer):
             clicked = st.form_submit_button("Check skills", type="primary", width="stretch")
         checked = submitted("skills", clicked, offer, resume)
         st.button("Clear résumé", on_click=clear_resume)
-    with right, st.container(border=True):
+    with right, st.container(border=True, key="career_review"):
         st.subheader("Skill review")
         st.caption("Review skills mentioned in the listing. Confirm which are required, preferred or alternatives.")
         if not offer.strip():
@@ -108,14 +123,18 @@ def career_view(offer):
             st.markdown("#### Practice ideas")
             for idea in plan:
                 st.text(idea)
+        prompts = interview_checklist(offer, resume, have, missing)
         st.download_button("Download skill review", "\n".join([
-            f"Skill keywords found: {len(have)}/{total}", graduation, "Matched: " + ", ".join(have),
-            "Practice ideas", *plan]), "OfferLens-skills.txt", on_click="ignore")
+            f"Skills found in both texts: {len(have)} of {total}", graduation,
+            "Matched skills", ", ".join(have) or "None found",
+            "Skills to review", ", ".join(missing) or "None found",
+            "Practice ideas", *plan, "", "Interview checklist", *prompts]),
+            "OfferLens-skills.txt", on_click="ignore")
 
 
 def compare_view(first, get_model):
     st.subheader("Compare two opportunities")
-    st.caption("Paste both offers below. For skill comparisons, submit your résumé or skills in Career match.")
+    st.caption("Paste both offers below. Add your résumé in Career match to see how your skills line up.")
     reuse_offer(first, "compare_a", "Copy Check offer text into Offer A")
     with st.form("compare_form"):
         a, b = st.columns(2)
@@ -143,8 +162,8 @@ def compare_view(first, get_model):
         records.append({
             "Fraud score": "Unavailable" if score is None else f"{score:.2%}",
             "Phrase warnings": ", ".join(n[0] for n in notes) or "None detected",
-            "Skill coverage": f"{len(have)} of {len(have)+len(gap)}" if resume.strip() and (have or gap) else "Unavailable",
-            "Missing keywords": (", ".join(gap) or ("None" if have else "Unavailable")) if resume.strip() else "Add a résumé",
+            "Skills in both texts": f"{len(have)} of {len(have)+len(gap)}" if resume.strip() and (have or gap) else "Unavailable",
+            "Skills to review": (", ".join(gap) or ("None" if have else "Unavailable")) if resume.strip() else "Add a résumé",
             "Contact checks": "\n".join(f"{host} · {', '.join(flags)}" for _, host, flags in contacts(offer)),
             "Amounts (may include fees)": fields.get("Amounts"),
             "Work setup": fields.get("Work setup"),
