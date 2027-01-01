@@ -5,6 +5,7 @@
 !/Dockerfile
 !/README.md
 !/requirements.txt
+!/packages.txt
 !/Start.cmd
 !/Start Phone.cmd
 !/app.py
@@ -24,3 +25,14 @@
 !/.streamlit/config.toml
 # Bundled classifier required by the app. Review before publication.
 !/india.joblib
+!/android/
+/android/*
+!/android/AndroidManifest.xml
+!/android/MainActivity.java
+!/android/build.ps1
+!/android/OfferLens.apk
+!/android/res/
+/android/res/*
+!/android/res/drawable/
+/android/res/drawable/*
+!/android/res/drawable/icon.xml

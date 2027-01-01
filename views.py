@@ -1,8 +1,17 @@
 import streamlit as st
+from hashlib import sha256
 from urllib.parse import quote_plus
 from career import SKILLS, contacts, domain, match, graduation_check
 from documents import extract
 from engine import details, inspect_offer, opportunity_summary
+
+
+def submitted(label, key, *inputs):
+    ready = all(value.strip() for value in inputs)
+    fingerprint = tuple(sha256(value.encode()).digest() for value in inputs)
+    if st.button(label, key=key, type="primary", width="stretch", disabled=not ready):
+        st.session_state[key + "_inputs"] = fingerprint
+    return ready and st.session_state.get(key + "_inputs") == fingerprint
 
 
 def contact_review(text, report):
@@ -28,6 +37,7 @@ def contact_review(text, report):
 def clear_resume():
     st.session_state.resume = ""
     st.session_state.resume_version = st.session_state.get("resume_version", 0) + 1
+    st.session_state.pop("skills_inputs", None)
 
 
 def career_view(offer):
@@ -55,7 +65,8 @@ def career_view(offer):
         resume = st.text_area("Résumé or skills", key="resume", height=200,
                               placeholder="Python, Excel, SQL … or paste your experience")
         run, clear = st.columns(2)
-        run.button("Check skills", type="primary", width="stretch")
+        with run:
+            checked = submitted("Check skills", "skills", offer, resume)
         clear.button("Clear résumé", on_click=clear_resume, width="stretch")
     with right, st.container(border=True):
         st.subheader("Skill coverage")
@@ -70,6 +81,9 @@ def career_view(offer):
                 st.text("\n".join(overview[field]))
         if not resume.strip():
             st.info("Add your skills to see matches and practice ideas.")
+            return
+        if not checked:
+            st.info("Select Check skills to review this offer and résumé.")
             return
         graduation = graduation_check(offer, resume)
         if graduation:
@@ -92,7 +106,7 @@ def career_view(offer):
                 st.text(idea)
         st.download_button("Download skill review", "\n".join([
             f"Skill keywords found: {len(have)}/{total}", graduation, "Matched: " + ", ".join(have),
-            "Practice ideas", *plan]), "OfferLens-skills.txt")
+            "Practice ideas", *plan]), "OfferLens-skills.txt", on_click="ignore")
 
 
 def compare_view(first, get_model):
@@ -103,8 +117,9 @@ def compare_view(first, get_model):
         st.markdown("**Offer A**")
         st.text(first.strip()[:350] or "Add the first offer in Check offer.")
     second = b.text_area("Offer B", height=145, placeholder="Paste the second offer here")
-    b.button("Compare offers", type="primary", width="stretch")
-    if not (first.strip() and second.strip()):
+    with b:
+        checked = submitted("Compare offers", "comparison", first, second)
+    if not checked:
         return
     resume = st.session_state.get("resume", "")
     try:
@@ -138,4 +153,4 @@ def compare_view(first, get_model):
             value = record[label] or "Not identified"
             column.text(f"{letter}  ·  {value}")
             lines.append(f"{letter}  ·  {value}")
-    st.download_button("Download comparison", "\n".join(lines), "OfferLens-comparison.txt")
+    st.download_button("Download comparison", "\n".join(lines), "OfferLens-comparison.txt", on_click="ignore")

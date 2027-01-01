@@ -49,7 +49,7 @@ with checker:
     left, right = st.columns([1, 1.12], gap="large")
     with left, st.container(border=True, key="inputcard"):
         st.subheader("Your offer")
-        st.caption("Paste an offer or add a document. Remove personal details first.")
+        st.caption("Paste an offer or add a document. Files are processed by the OfferLens server. Remove personal details first.")
         with st.expander("Upload a screenshot or PDF", icon=":material/upload_file:"):
             file = st.file_uploader("Screenshot or offer letter", type=["png","jpg","jpeg","pdf"],
                                 key=f"file_{st.session_state.get('upload_id',0)}",
@@ -57,14 +57,14 @@ with checker:
         if file:
             st.caption("Up to 10 PDF pages. Importing replaces the text below.")
             if st.button("Extract text", icon=":material/document_scanner:", width="stretch"):
-                fill("")
                 try:
-                    with st.spinner("Reading locally…"):
+                    with st.spinner("Reading document…"):
                         content, missing = extract(file.getvalue(), file.name)
-                    st.session_state.offer = content
                     if missing:
                         st.warning("No text found on pages " + ", ".join(map(str, missing)))
                     if content.strip():
+                        st.session_state.offer = content
+                        st.session_state.checked = False
                         st.info("Check the extracted text for missing lines, amounts and names before analysing.")
                     else:
                         st.warning("No readable text. Try a sharper image or paste the offer.")
@@ -85,7 +85,7 @@ with checker:
         if a.button("Analyse offer  →", type="primary", width="stretch", disabled=not text.strip()):
             st.session_state.checked = True
         b.button("Clear", on_click=reset, width="stretch")
-        st.caption(f"{len(text.split())} words   ·   Processed on host PC")
+        st.caption(f"{len(text.split())} words")
 
     checks = ["Find the same opening on the employer’s careers page.",
               "Contact the recruiter through a published company number.",
@@ -219,7 +219,7 @@ with checker:
                 st.code(reply, language=None, wrap_lines=True)
             report.extend(["", "Suggested follow-up", reply])
             st.download_button("Download review", "\n".join(report), "OfferLens-review.txt",
-                               mime="text/plain", icon=":material/download:", width="stretch")
+                           mime="text/plain", icon=":material/download:", width="stretch", on_click="ignore")
             st.caption("The report includes extracted details and flagged sentences. Review before sharing.")
 with career:
     career_view(text)

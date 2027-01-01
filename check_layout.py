@@ -1,9 +1,22 @@
 import subprocess,sys,time,os
+from urllib.request import urlopen
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 os.environ["OFFERLENS_PHONE"]="127.0.0.1"
 server=subprocess.Popen([sys.executable,"-m","streamlit","run","app.py","--server.address=127.0.0.1","--server.port=8597","--server.headless=true"])
 try:
- time.sleep(3)
+ for _ in range(60):
+  if server.poll() is not None:
+   raise RuntimeError("Streamlit exited before it became ready")
+  try:
+   with urlopen("http://127.0.0.1:8597/_stcore/health", timeout=1):
+    break
+  except OSError:
+   time.sleep(.5)
+ else:
+  raise RuntimeError("Streamlit did not become ready")
  with sync_playwright() as pw:
   browser=pw.chromium.launch(channel="chrome",headless=True)
   page=browser.new_page()
@@ -33,6 +46,7 @@ try:
   page.get_by_text("Copy a follow-up message").click()
   with page.expect_download() as d:page.get_by_text("Download review",exact=True).click()
   print(d.value.suggested_filename)
+  print("Report URL", d.value.url)
   assert d.value.failure() is None
   assert "Suggested follow-up" in d.value.path().read_text(encoding="utf8")
   page.get_by_text("Internship sample",exact=True).click()
@@ -40,12 +54,32 @@ try:
   page.get_by_role("tab",name="Career match").click()
   page.get_by_label("Résumé or skills").fill("Python and SQL")
   page.get_by_label("Résumé or skills").blur()
+  page.get_by_role("button",name="Check skills").click()
   page.get_by_text("Download skill review",exact=True).wait_for()
   page.get_by_role("tab",name="Compare").click()
   page.get_by_label("Offer B",exact=True).fill("Remote developer role with SQL and Excel. Work with our team for three months.")
   page.get_by_label("Offer B",exact=True).blur()
+  page.get_by_role("button",name="Compare offers").click()
   page.get_by_text("Download comparison",exact=True).wait_for()
   print("Comparison width", page.evaluate("document.documentElement.scrollWidth"))
+  page.get_by_role("tab", name="Check offer").click()
+  page.get_by_text("Upload a screenshot or PDF", exact=True).first.click()
+  with TemporaryDirectory() as tmp:
+   image = Image.new("RGB", (1050, 210), "white")
+   font = ImageFont.truetype("arial.ttf", 44)
+   ImageDraw.Draw(image).text((25, 65), "Pay a registration fee today", font=font, fill="black")
+   for suffix, format_name in [("png", "PNG"), ("pdf", "PDF")]:
+    file = Path(tmp) / f"test.{suffix}"
+    image.save(file, format_name)
+    page.locator('input[type="file"]').first.set_input_files(file)
+    page.get_by_role("button", name="Extract text").click()
+    page.wait_for_function("document.querySelector('textarea').value.includes('registration fee')")
+    print("Extracted", suffix)
+   page.locator('input[type="file"]').first.set_input_files(
+    {"name": "broken.pdf", "mimeType": "application/pdf", "buffer": b"invalid pdf"})
+   page.get_by_role("button", name="Extract text").click()
+   page.get_by_text("Couldn’t read this file.", exact=False).wait_for()
+   assert "registration fee" in page.get_by_label("Offer text").input_value()
   page.wait_for_timeout(800)
   browser.close()
 finally:

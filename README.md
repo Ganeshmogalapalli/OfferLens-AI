@@ -1,5 +1,7 @@
 # OfferLens | Windows quick start
 
+Use the [hosted website](https://offerlens-ai.streamlit.app/) or download the [Android APK](https://github.com/Ganeshmogalapalli/OfferLens-AI/raw/refs/heads/main/android/OfferLens.apk) for Android 10 or newer. The app uses the hosted service and requires an internet connection.
+
 Extract the entire ZIP. Open OfferLens and double-click Start.cmd with Python 3.13 installed. First launch installs packages over the internet. Later checks run locally. Leave the terminal open, press Ctrl+C to stop. If Windows uses py instead of python, use PowerShell in this folder.
 
     py -3.13 -m venv .venv
